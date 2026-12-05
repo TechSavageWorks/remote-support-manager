@@ -10,6 +10,13 @@ permissions:
   contents: read
 
 jobs:
+  route:
+    # Shared routing: idle SERVER2025 runners first, GitHub-hosted otherwise.
+    uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
+    with:
+      jobs: windows
+      use-server: ${{ vars.USE_SERVER2025 }}
+    secrets: inherit
   linux:
     name: Tests (Linux) and root guard
     runs-on: ubuntu-latest
@@ -37,8 +44,9 @@ jobs:
         run: bash scripts/build-windows.sh 0.0.0-ci
 
   windows:
+    needs: route
     name: Tests and build (Windows)
-    runs-on: windows-latest
+    runs-on: ${{ fromJSON(needs.route.outputs.runners).windows }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
