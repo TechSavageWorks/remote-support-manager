@@ -104,3 +104,7 @@ Routine progress stays in plain short text. End each message with a short status
 - Let's Encrypt (router mode) uses the TLS-ALPN challenge on port 443, so only 443 must be forwarded; port 80 is optional. Certificates are cached in `<data>/certificates`.
 - The setup page and `rsm-server` CLI share the data folder; the Windows service uses `%ProgramData%\Remote Support Manager Server` (SYSTEM and administrators only).
 - The relay only forwards message types allowed in each direction (`viewerMay` / `agentMay` in `internal/server/hub.go`); a new message type must be added there.
+
+## Cloud agent handoffs
+
+For Claude Code and Codex Cloud, follow the [shared handoff standard](https://github.com/TechSavageWorks/.github/blob/main/docs/CROSS_AGENT_HANDOFF.md). Record approved project scope in the issue or draft PR before editing. Push small, reviewed checkpoints during the work and before long builds; include actual test results, blockers, and the next step. Have one writer per task branch, and preserve this repository’s existing release rules. The GitHub checkpoint captures pushed work only.
