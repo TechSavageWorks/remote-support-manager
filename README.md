@@ -114,7 +114,8 @@ Release notes: [docs/releases](docs/releases).
 Read [AGENTS.md](AGENTS.md) and [DEVELOPMENT_HANDOFF.md](DEVELOPMENT_HANDOFF.md) first.
 
 ```bash
-go test -race ./...
+bash scripts/quick-check.sh                  # quick core checks (~30 s), the gate for PRs and releases
+go test -race ./...                          # full suite (runs nightly in CI)
 bash scripts/build-windows.sh 0.2.0-dev      # cross-builds dist/RemoteSupportManager-0.2.0-dev-windows-x64.zip
 ```
 
