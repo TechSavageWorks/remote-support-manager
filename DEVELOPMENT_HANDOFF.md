@@ -102,6 +102,7 @@ CI (`.github/workflows/ci.yml`): Linux job (root guard + negative control, gofmt
 - Release history link points at the GitHub releases page.
 - Releases are code-signed with Azure Artifact Signing by the Release workflow (docs/CODE_SIGNING.md); releases fail rather than publish unsigned. Up to 0.3.0-preview.1 they were unsigned. Signing must happen before `rsm-release manifest`. Local and CI builds stay unsigned.
 - No screenshots in the README yet: none have been captured from a real session.
+- The README moved to the shared showcase layout (docs/REPOSITORY_STANDARDS.md section 1) on Dec 6 2026. The app has no icon yet, so the README has a text header, and no Screenshots section until real captures exist.
 
 ## Decisions and approvals (history; the standing merge-and-release instruction is in AGENTS.md)
 
