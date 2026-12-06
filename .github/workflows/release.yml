@@ -99,14 +99,11 @@ jobs:
         if: steps.v.outputs.publish == 'true'
         with:
           go-version-file: go.mod
-      - name: Checks and tests
+      - name: Quick core checks
         if: steps.v.outputs.publish == 'true'
         run: |
-          bash scripts/check-root.sh
-          bash scripts/test-check-root.sh
-          test -z "$(gofmt -l .)"
-          go vet ./...
-          go test -race -count=1 ./...
+          # Quick core checks only; the full suite runs nightly (owner's rule, 2026-12-06).
+          bash scripts/quick-check.sh
 
   release:
     needs: check
@@ -184,6 +181,10 @@ jobs:
               if ($s.Status -ne "Valid" -or -not $s.TimeStamperCertificate) { Write-Error "$($_.Name): $($s.Status)"; $bad++ } else { Write-Output "OK $($_.Name)" }
             }
             exit $bad'
+      - name: Launch check (signed server starts)
+        run: |
+          v="$(./dist/RemoteSupportManager-$VER-windows-x64/rsm-server.exe version)"
+          [ "$v" = "$VER" ] || { echo "::error::rsm-server.exe version printed '$v', expected $VER"; exit 1; }
       - name: Publish
         run: |
           set -euo pipefail

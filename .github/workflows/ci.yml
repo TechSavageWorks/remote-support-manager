@@ -9,69 +9,17 @@ on:
 permissions:
   contents: read
 
+# Quick core checks only (owner's rule, 2026-12-06). The full suite runs
+# nightly: .github/workflows/nightly.yml.
 jobs:
-  route:
-    # Shared routing: idle SERVER2025 runners first, GitHub-hosted otherwise.
-    uses: TechSavageWorks/.github/.github/workflows/pick-runners.yml@main
-    with:
-      jobs: windows
-      use-server: ${{ vars.USE_SERVER2025 }}
-    secrets: inherit
-  linux:
-    name: Tests (Linux) and root guard
+  quick:
+    name: Quick checks
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-go@v5
         with:
           go-version-file: go.mod
-      - name: Root allowlist guard
-        run: bash scripts/check-root.sh
-      - name: Root guard negative control
-        run: bash scripts/test-check-root.sh
-      - name: gofmt
-        run: test -z "$(gofmt -l .)" || (gofmt -l . && exit 1)
-      - name: go vet (linux and windows)
-        run: |
-          go mod download
-          go vet ./...
-          # Windows vet: only "possible misuse of unsafe.Pointer" (Win32 handles) is expected.
-          GOOS=windows go vet ./... 2>&1 | grep -vE 'possible misuse of unsafe.Pointer|^#|^go: downloading' | tee /tmp/vet.txt || true
-          test ! -s /tmp/vet.txt
-      - name: Tests with race detector
-        run: go test -race -count=1 ./...
-      - name: Cross-build Windows package
-        run: bash scripts/build-windows.sh 0.0.0-ci
-
-  windows:
-    needs: route
-    name: Tests and build (Windows)
-    runs-on: ${{ fromJSON(needs.route.outputs.runners).windows }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-go@v5
-        with:
-          go-version-file: go.mod
-      - name: Tests
-        run: go test -count=1 ./...
-      - name: Build executables
-        shell: pwsh
-        run: ./scripts/build-windows.ps1 -Version 0.0.0-ci
-      - name: Executables start
-        shell: pwsh
-        run: |
-          $v = .\dist\rsm-server.exe version
-          if ($v -ne "0.0.0-ci") { throw "unexpected server version '$v'" }
-          .\dist\rsm-release.exe keygen --out "$env:RUNNER_TEMP\ci.key" | Out-Null
-          if ($LASTEXITCODE -ne 0) { throw "rsm-release keygen failed" }
-          Remove-Item "$env:RUNNER_TEMP\ci.key"
-          foreach ($f in "RemoteSupportAgent.exe", "RemoteSupportViewer.exe", "RemoteSupportViewerSetup.exe") {
-            if (-not (Test-Path ".\dist\downloads\$f")) { throw "missing downloads\$f" }
-          }
-          # The installer must embed the viewer.
-          if ((Get-Item .\dist\downloads\RemoteSupportViewerSetup.exe).Length -le (Get-Item .\dist\downloads\RemoteSupportViewer.exe).Length) { throw "viewer installer does not embed the viewer" }
-          if (Test-Path .\cmd\rsm-viewer-setup\payload\RemoteSupportViewer.exe) { throw "build left the payload copy behind" }
-          # The server setup must embed the server and the downloads.
-          if ((Get-Item .\dist\RemoteSupportServerSetup.exe).Length -le ((Get-Item .\dist\rsm-server.exe).Length + (Get-Item .\dist\downloads\RemoteSupportAgent.exe).Length)) { throw "server setup does not embed the server and downloads" }
-          if ((Test-Path .\cmd\rsm-server-setup\payload\rsm-server.exe) -or (Test-Path .\cmd\rsm-server-setup\payload\downloads)) { throw "build left the server setup payload behind" }
-          exit 0
+      - name: Quick core checks
+        run: bash scripts/quick-check.sh
