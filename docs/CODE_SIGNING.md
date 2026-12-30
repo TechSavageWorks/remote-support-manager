@@ -33,6 +33,14 @@ Configuration in `.github/workflows/release.yml` (not secret):
    The workflow unpacks the zip, checks every `.exe` signature again, publishes
    and verifies the uploaded hashes. It signs out of Azure at the end.
 
+- A file that is already signed and has not changed is never signed again
+  (owner's rule for all his apps, 2026-12-30; each signature counts toward one
+  shared monthly allowance). `rsm-release.exe` holds no version, so
+  `scripts/reuse-signed.sh` takes the signed one out of the newest release while
+  its source and the Go version are the same. The build stops before it signs
+  anything when that copy should be usable but is not. **resign** in a manual run
+  signs it again on purpose. The other programs hold the version and are new in
+  every release.
 - Never sign or re-sign a published asset; signing changes the bytes and the
   published SHA-256. A signed build of an already published version gets a new
   version number.
