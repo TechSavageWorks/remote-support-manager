@@ -19,6 +19,8 @@ rm -rf "$out" "$out.zip"
 mkdir -p "$out"
 export GOOS=windows GOARCH=amd64 CGO_ENABLED=0
 sign() { if [ "${RSM_SIGN:-}" = 1 ]; then bash scripts/sign-windows.sh "$@"; fi; }
+# Before anything is signed: this stops the build when a signed file cannot be reused.
+if [ "${RSM_SIGN:-}" = 1 ]; then bash scripts/reuse-signed.sh "$out/rsm-release.exe"; fi
 mkdir -p "$out/downloads"
 go build -trimpath -ldflags "$ld -H windowsgui" -o "$out/downloads/RemoteSupportViewer.exe" ./cmd/rsm-viewer
 sign "$out/downloads/RemoteSupportViewer.exe"
@@ -37,8 +39,12 @@ cp "$out/rsm-server.exe" "$sp/"
 cp -r "$out/downloads" "$sp/downloads"
 go build -trimpath -ldflags "$ld -H windowsgui" -o "$out/RemoteSupportServerSetup.exe" ./cmd/rsm-server-setup
 rm -rf "$sp/rsm-server.exe" "$sp/downloads"
-go build -trimpath -ldflags "-s -w" -o "$out/rsm-release.exe" ./cmd/rsm-release
-sign "$out/RemoteSupportServerSetup.exe" "$out/rsm-release.exe"
+last=("$out/RemoteSupportServerSetup.exe")
+if [ ! -f "$out/rsm-release.exe" ]; then
+  go build -trimpath -ldflags "-s -w" -o "$out/rsm-release.exe" ./cmd/rsm-release
+  last+=("$out/rsm-release.exe")
+fi
+sign "${last[@]}"
 cp docs/TESTING.md "$out/TESTING.md"
 cat > "$out/README-FIRST.txt" <<TXT
 Remote Support Manager $ver - Windows x64 test package

@@ -23,3 +23,20 @@ jobs:
           go-version-file: go.mod
       - name: Quick core checks
         run: bash scripts/quick-check.sh
+
+  signed-files:
+    # The signature check needs Windows. It signs nothing.
+    name: Signed files can be reused
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: false
+      - run: bash scripts/reuse-signed.sh "$RUNNER_TEMP/rsm-release.exe"
